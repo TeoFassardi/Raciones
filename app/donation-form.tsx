@@ -2,7 +2,6 @@
 
 import { useRef, useState, type FormEvent } from 'react';
 import { kg, kilogramsToGrams, localDate, type FoodRequest } from '../lib/donations';
-import type { Interpretation } from '../lib/interpretation';
 import { browserClient, session } from '../lib/supabase';
 import { demoDonation, type DemoDonor } from '../lib/demo';
 
@@ -14,59 +13,14 @@ export default function DonationForm({ order, onConfirmed, donor, canConfirm = t
   donor?: DemoDonor;
   canConfirm?: boolean;
 }) {
-  const preset = donor ? demoDonation(donor, order.needed_by) : null;
-  const [draft, setDraft] = useState(() => preset?.draft ?? empty);
-  const [description, setDescription] = useState(() => preset?.description ?? '');
-  const [suggestion, setSuggestion] = useState('');
+  const [draft, setDraft] = useState(() => donor ? demoDonation(donor, order.needed_by) : empty);
   const [error, setError] = useState('');
   const [confirmed, setConfirmed] = useState('');
-  const [working, setWorking] = useState<'interpret' | 'confirm' | null>(null);
+  const [working, setWorking] = useState(false);
   const pendingId = useRef<string | undefined>(undefined);
 
   function change(field: keyof typeof empty, value: string) {
     setDraft(current => ({ ...current, [field]: value }));
-  }
-
-  async function interpret() {
-    if (working || !description.trim()) return;
-    setError('');
-    setSuggestion('');
-    setConfirmed('');
-    setWorking('interpret');
-    try {
-      const { access_token } = await session(donor);
-      const response = await fetch('/api/interpret', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${access_token}` },
-        body: JSON.stringify({ requestId: order.id, text: description }),
-      });
-      const value = await response.json();
-      if (!response.ok) throw new Error(value.error);
-      const result: Interpretation = value;
-      setDraft(current => ({
-        ...current,
-        quantity: result.grams === null ? current.quantity : String(result.grams / 1000),
-        location: result.pickupLocation || current.location,
-        day: result.pickupDay || current.day,
-        hour: result.pickupHour || current.hour,
-      }));
-      const missing = [
-        !draft.business.trim() && 'el nombre del comercio',
-        result.grams === null && !kilogramsToGrams(draft.quantity) && 'la cantidad en kilos',
-        !result.pickupLocation && !draft.location.trim() && 'el lugar de retiro',
-        !result.pickupDay && !draft.day && 'el día de retiro',
-        !result.pickupHour && !draft.hour && 'la hora límite de retiro',
-      ].filter(Boolean);
-      setSuggestion([
-        result.food && `Alimento detectado: ${result.food}.`,
-        result.question,
-        missing.length ? `Completá ${missing.join(', ')}.` : 'Revisá los datos antes de confirmar.',
-      ].filter(Boolean).join(' '));
-    } catch (error) {
-      setError(error instanceof Error ? error.message : 'Completá el aporte manualmente.');
-    } finally {
-      setWorking(null);
-    }
   }
 
   async function confirm(event: FormEvent<HTMLFormElement>) {
@@ -84,7 +38,7 @@ export default function DonationForm({ order, onConfirmed, donor, canConfirm = t
     }
     setError('');
     setConfirmed('');
-    setWorking('confirm');
+    setWorking(true);
     try {
       const { user } = await session(donor);
       const id = pendingId.current ??= crypto.randomUUID();
@@ -103,14 +57,12 @@ export default function DonationForm({ order, onConfirmed, donor, canConfirm = t
       }
       pendingId.current = undefined;
       setDraft(empty);
-      setDescription('');
-      setSuggestion('');
       setConfirmed(`Aporte de ${kg(savedGrams)} confirmado.`);
       await onConfirmed?.();
     } catch {
       setError('No se pudo verificar la confirmación. Podés volver a intentar.');
     } finally {
-      setWorking(null);
+      setWorking(false);
     }
   }
 
@@ -118,18 +70,8 @@ export default function DonationForm({ order, onConfirmed, donor, canConfirm = t
 
   return (
     <>
-      {donor !== 'demo-donor-2' && <section className="assist" aria-label="Asistente de aportes">
-        <label>Contá qué podés aportar
-          <textarea name="description" value={description} onChange={event => setDescription(event.target.value)} rows={3}
-            placeholder="Tengo dos bolsas de arroz de 3 kilos y pueden retirar hasta las seis"
-            maxLength={800} disabled={!!working} />
-        </label>
-        <button type="button" className="secondary" disabled={!!working || !description.trim()}
-          onClick={() => void interpret()}>{working === 'interpret' ? 'Interpretando…' : 'Completar con IA'}</button>
-        <p role="status">{suggestion}</p>
-      </section>}
       <form onSubmit={confirm} autoComplete="off">
-        <fieldset disabled={!!working}>
+        <fieldset disabled={working}>
           <legend>Datos del aporte de {order.food}</legend>
           <div className="pair">
             <label>Comercio<input name="business" required maxLength={100} value={draft.business} onChange={event => change('business', event.target.value)} /></label>
@@ -140,7 +82,7 @@ export default function DonationForm({ order, onConfirmed, donor, canConfirm = t
             <label>Día de retiro<input name="pickupDay" required type="date" min={localDate()} max={order.needed_by} value={draft.day} onChange={event => change('day', event.target.value)} /></label>
             <label>Retiro hasta<input name="pickupHour" required type="time" value={draft.hour} onChange={event => change('hour', event.target.value)} /></label>
           </div>
-          <button type="submit" disabled={!canConfirm}>{working === 'confirm' ? 'Confirmando…' : 'Confirmar aporte'}</button>
+          <button type="submit" disabled={!canConfirm}>{working ? 'Confirmando…' : 'Confirmar aporte'}</button>
         </fieldset>
       </form>
       {error && <p role="alert" className="error">{error}</p>}

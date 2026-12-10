@@ -70,13 +70,12 @@ p + p { margin-top: .65rem; }
 .demo-flow h3 { margin: 0 0 .9rem; font-size: 1.1rem; }
 .eyebrow { font-size: .88rem; font-weight: 700; margin-bottom: .62rem; }
 .sheet { background: white; border: 1px solid var(--line); border-radius: 1.2rem; padding: clamp(1.15rem, 4vw, 2rem); min-width: 0; }
-.sheet > h2 + p, .sheet > h2 + form, .sheet > h2 + .assist { margin-top: 1rem; }
+.sheet > h2 + p, .sheet > h2 + form { margin-top: 1rem; }
 fieldset { padding: 0; margin: 0; border: 0; min-width: 0; }
 legend { margin-bottom: .65rem; font-weight: 750; }
 label { display: grid; font-size: .9rem; font-weight: 700; gap: .32rem; margin-bottom: .85rem; }
-input, textarea, button { font: inherit; }
-input, textarea { min-height: 2.75rem; width: 100%; min-width: 0; color: var(--ink); border: 1px solid #819ba2; border-radius: .55rem; padding: .55rem .7rem; font-size: 1rem; background: white; }
-textarea { resize: vertical; }
+input, button { font: inherit; }
+input { min-height: 2.75rem; width: 100%; min-width: 0; color: var(--ink); border: 1px solid #819ba2; border-radius: .55rem; padding: .55rem .7rem; font-size: 1rem; background: white; }
 button { min-height: 2.75rem; border: 1px solid transparent; padding: .52rem .95rem; border-radius: .55rem; background: var(--brand); color: white; font-weight: 730; cursor: pointer; }
 button:disabled { opacity: .55; cursor: default; }
 button.secondary { background: white; color: var(--brand); border-color: var(--brand); }
@@ -102,7 +101,6 @@ dd { margin: 0; font-weight: 800; font-size: 1.35rem; font-variant-numeric: tabu
 .donation-heading { display: flex; justify-content: space-between; gap: 1rem; }
 .donations p { color: var(--muted); margin: .4rem 0 .75rem; }
 .donor-sheet { max-width: 43rem; }
-.assist { padding: 1rem; border-radius: .7rem; background: var(--paper); margin-bottom: 1.25rem; }
 [role="status"]:not(:empty), .error { margin-top: .75rem; }
 .error { color: #8c2728; }
 .success { color: #204d31; font-weight: 750; }

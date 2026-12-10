@@ -7,11 +7,10 @@ test('demo presets prepare two contributions that cover a fresh order', () => {
   const first = demoDonation('demo-donor-1', request.date);
   const second = demoDonation('demo-donor-2', request.date);
   assert.deepEqual([request.food, request.quantity, request.date], ['Arroz', '10', '2026-12-11']);
-  assert.equal(first.draft.quantity, '6');
-  assert.equal(second.draft.quantity, '4');
-  assert.equal(first.draft.day, request.date);
-  assert.notEqual(first.draft.business, second.draft.business);
-  assert.match(first.description, /dos bolsas de arroz de 3 kilos/);
+  assert.equal(first.quantity, '6');
+  assert.equal(second.quantity, '4');
+  assert.equal(first.day, request.date);
+  assert.notEqual(first.business, second.business);
 });
 
 test('demo merchants use distinct session storage and preserve the existing default', () => {

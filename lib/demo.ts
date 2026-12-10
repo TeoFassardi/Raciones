@@ -8,14 +8,11 @@ export function demoRequest(date: string) {
 export function demoDonation(donor: DemoDonor, day: string) {
   const first = donor === 'demo-donor-1';
   return {
-    description: first ? 'Tengo dos bolsas de arroz de 3 kilos y pueden retirar mañana hasta las seis.' : '',
-    draft: {
-      business: first ? 'Almacén de prueba' : 'Mercado de prueba',
-      quantity: first ? '6' : '4',
-      location: first ? 'Mostrador del almacén (ejemplo)' : 'Entrada del mercado (ejemplo)',
-      day,
-      hour: first ? '18:00' : '16:00',
-    },
+    business: first ? 'Almacén de prueba' : 'Mercado de prueba',
+    quantity: first ? '6' : '4',
+    location: first ? 'Mostrador del almacén (ejemplo)' : 'Entrada del mercado (ejemplo)',
+    day,
+    hour: first ? '18:00' : '16:00',
   };
 }
 
