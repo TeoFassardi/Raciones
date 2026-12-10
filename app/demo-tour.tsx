@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { demoStage } from '../lib/demo';
 import { kg, pickupTime, progress, type Donation, type FoodRequest } from '../lib/donations';
 import DonationForm from './donation-form';
+import Portions from './portions';
 
 export default function DemoTour({ order, donations, ready, receiving, receive, error, refresh }: {
   order: FoodRequest;
@@ -22,7 +23,6 @@ export default function DemoTour({ order, donations, ready, receiving, receive, 
   const stageKey = stage.kind === 'donate' ? stage.donor : stage.kind;
   const previousStage = useRef(stageKey);
   const status = totals.remaining ? `Faltan ${kg(totals.remaining)}` : 'Pedido cubierto';
-  const slots = Math.min(10, Math.floor(totals.committed / order.quantity_grams * 10));
 
   useEffect(() => {
     if (stageKey === previousStage.current) return;
@@ -40,13 +40,7 @@ export default function DemoTour({ order, donations, ready, receiving, receive, 
             <span className={ready ? 'connection connected' : 'connection'}>{ready ? 'En vivo' : 'Conectando…'}</span>
           </div>
           <h1 id="tour-title" className="progress-title" aria-live="polite">{status}</h1>
-          <div className="portion-strip" role="meter" aria-label="Aportes comprometidos"
-            aria-valuemin={0} aria-valuemax={order.quantity_grams}
-            aria-valuenow={Math.min(totals.committed, order.quantity_grams)}
-            aria-valuetext={`${kg(totals.committed)} de ${kg(order.quantity_grams)}`}>
-            {Array.from({ length: 10 }, (_, index) =>
-              <span key={index} aria-hidden="true" className={index < slots ? 'filled' : undefined} />)}
-          </div>
+          <Portions committed={totals.committed} target={order.quantity_grams} />
           <p className="tour-tally"><strong>{kg(totals.committed)}</strong> comprometidos <span>·</span> <strong>{kg(totals.received)}</strong> recibidos</p>
         </section>
 

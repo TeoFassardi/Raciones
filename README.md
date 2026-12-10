@@ -15,6 +15,8 @@ Las sesiones del comedor y los comercios son independientes y se conservan en su
 
 ## Ensayar la demo
 
+El [recorrido animado](https://raciones.vercel.app/#como-funciona) explica los pasos antes de iniciar la prueba.
+
 1. Abrí la app y elegí **Probar la demo**. Se publica un pedido nuevo de 10 kg de arroz para mañana.
 2. Elegí **Confirmar 6 kg** para el primer aporte. El pedido pasa a **Faltan 4 kg**.
 3. Elegí **Confirmar 4 kg**. El pedido queda cubierto sin recargar. Elegí **Marcar 6 kg como recibidos** para terminar el recorrido.

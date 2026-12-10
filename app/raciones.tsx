@@ -5,6 +5,7 @@ import { browserClient, session } from '../lib/supabase';
 import { deadline, kg, kilogramsToGrams, localDate, pickupTime, progress, type Donation, type FoodRequest } from '../lib/donations';
 import DonationForm from './donation-form';
 import DemoTour from './demo-tour';
+import DemoGuide from './demo-guide';
 import { demoRequest } from '../lib/demo';
 
 const requestFields = 'id,owner_id,kitchen_name,food,quantity_grams,needed_by';
@@ -17,6 +18,10 @@ export default function Raciones({ requestId, demo }: { requestId: string | null
       <a className="skip-link" href="#contenido">Ir al contenido</a>
       <header className="masthead"><a href="/"><span className="brand-mark" aria-hidden="true" />Raciones</a><span>Rosario, Argentina</span></header>
       <main id="contenido">{requestId ? <RequestDetail key={requestId} id={requestId} demo={demo} /> : <KitchenHome />}</main>
+      {!requestId && <footer className="site-footer">
+        <span>Raciones · Rosario, Argentina</span>
+        <a href="https://github.com/TeoFassardi/Raciones">Ver repositorio en GitHub</a>
+      </footer>}
     </>
   );
 }
@@ -86,19 +91,38 @@ function KitchenHome() {
       <div className="home-hero">
         <section className="intro">
           <h1>Un comedor pide.<br />El barrio aporta.</h1>
-          <p>Probá cómo dos comercios completan un pedido de 10 kilos de arroz.</p>
+          <p>Raciones conecta comedores que necesitan alimentos con comercios que pueden aportar una parte. Cada aporte se suma al mismo pedido.</p>
           <form className="demo-launch" onSubmit={publish}>
-            <button className="primary-action" type="submit" value="demo" disabled={!hydrated || busy}>
-              {busy ? 'Abriendo el pedido…' : 'Probar la demo'}<span className="action-arrow" aria-hidden="true" />
-            </button>
-            <p>Datos de prueba · En un solo dispositivo</p>
+            <div className="hero-actions">
+              <button id="probar-demo" className="primary-action" type="submit" value="demo" disabled={!hydrated || busy}>
+                {busy ? 'Abriendo el pedido…' : 'Probar la demo'}<span className="action-arrow" aria-hidden="true" />
+              </button>
+              <a href="#como-funciona">Ver cómo funciona</a>
+            </div>
+            <p>En un solo dispositivo, con datos de prueba.</p>
           </form>
           {message && <p role="alert" className="error">{message}</p>}
         </section>
         <figure className="hero-picture">
           <img src="/arroz.webp" width={960} height={1200} fetchPriority="high" alt="Dos bolsas de arroz llenan un mismo cuenco" />
+          <figcaption>
+            <strong>6 + 4 = 10 kg</strong>
+            <span>Dos aportes, un pedido cubierto.</span>
+          </figcaption>
         </figure>
       </div>
+      <DemoGuide />
+      <section className="future" aria-labelledby="future-title">
+        <div className="section-intro">
+          <h2 id="future-title">Del ejemplo al barrio</h2>
+          <p>La idea es que comedores y comercios de Rosario usen Raciones para coordinar donaciones reales, desde el pedido hasta la entrega.</p>
+        </div>
+        <ol className="future-steps">
+          <li><h3>Una sola publicación</h3><p>El comedor publica el alimento, la cantidad y la fecha límite, y comparte el mismo pedido con varios comercios.</p></li>
+          <li><h3>Cada comercio aporta lo que tiene</h3><p>Un almacén puede comprometer una parte. El siguiente comercio ve el mismo pedido y aporta lo que tenga disponible.</p></li>
+          <li><h3>Retiros claros y coordinados</h3><p>El comedor consulta dónde y cuándo retirar cada aporte y registra la recepción para llevar la cuenta de lo que ya llegó.</p></li>
+        </ol>
+      </section>
       <div className="home-tools">
         <details className="home-publish">
           <summary>Publicar un pedido real</summary>
