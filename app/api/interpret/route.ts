@@ -14,7 +14,9 @@ export async function POST(request: Request) {
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key || !process.env.AI_GATEWAY_API_KEY) {
+  const gatewayAvailable = process.env.VERCEL === '1' ||
+    process.env.VERCEL_OIDC_TOKEN || process.env.AI_GATEWAY_API_KEY;
+  if (!url || !key || !gatewayAvailable) {
     return Response.json({ error: 'La interpretación no está disponible. Podés completar el formulario.' }, { status: 503 });
   }
 
