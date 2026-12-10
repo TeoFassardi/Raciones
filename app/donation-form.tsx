@@ -3,7 +3,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { kg, kilogramsToGrams, localDate, type FoodRequest } from '../lib/donations';
 import { browserClient, session } from '../lib/supabase';
-import { demoDonation, type DemoDonor } from '../lib/demo';
+import { demoDonation, demoDonationId, type DemoDonor } from '../lib/demo';
 
 const empty = { business: '', quantity: '', location: '', day: '', hour: '' };
 
@@ -41,7 +41,7 @@ export default function DonationForm({ order, onConfirmed, donor, canConfirm = t
     setWorking(true);
     try {
       const { user } = await session(donor);
-      const id = pendingId.current ??= crypto.randomUUID();
+      const id = pendingId.current ??= donor ? await demoDonationId(order.id, donor) : crypto.randomUUID();
       const client = browserClient(donor);
       const { error } = await client.from('donations').insert({
         id, request_id: order.id, business_name: draft.business.trim(), quantity_grams: grams,
@@ -66,7 +66,15 @@ export default function DonationForm({ order, onConfirmed, donor, canConfirm = t
     }
   }
 
-  if (donor && confirmed) return <p role="status" className="success">{confirmed}</p>;
+  if (donor) {
+    return <form onSubmit={confirm} className="tour-confirm">
+      <button className="primary-action" type="submit" disabled={!canConfirm || working || !!confirmed}>
+        {confirmed ? 'Aporte guardado' : working ? 'Guardando…' : `Confirmar ${draft.quantity} kg`}
+      </button>
+      {error && <p role="alert" className="error">{error}</p>}
+      {confirmed && <p role="status">Actualizando el pedido en vivo…</p>}
+    </form>;
+  }
 
   return (
     <>

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { browserClient, session } from '../lib/supabase';
 import { deadline, kg, kilogramsToGrams, localDate, pickupTime, progress, type Donation, type FoodRequest } from '../lib/donations';
 import DonationForm from './donation-form';
-import DemoPreview from './demo-preview';
+import DemoTour from './demo-tour';
 import { demoRequest } from '../lib/demo';
 
 const requestFields = 'id,owner_id,kitchen_name,food,quantity_grams,needed_by';
@@ -15,7 +15,7 @@ export default function Raciones({ requestId, demo }: { requestId: string | null
   return (
     <>
       <a className="skip-link" href="#contenido">Ir al contenido</a>
-      <header className="masthead"><a href="/">Raciones<span aria-hidden="true">.</span></a><span>Rosario, Argentina</span></header>
+      <header className="masthead"><a href="/"><span className="brand-mark" aria-hidden="true" />Raciones</a><span>Rosario, Argentina</span></header>
       <main id="contenido">{requestId ? <RequestDetail key={requestId} id={requestId} demo={demo} /> : <KitchenHome />}</main>
     </>
   );
@@ -24,10 +24,12 @@ export default function Raciones({ requestId, demo }: { requestId: string | null
 function KitchenHome() {
   const [requests, setRequests] = useState<FoodRequest[]>([]);
   const [busy, setBusy] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
   const [message, setMessage] = useState('');
   const requestKeys = useRef<{ demo?: string; real?: string }>({});
 
   useEffect(() => {
+    setHydrated(true);
     let active = true;
     async function load() {
       try {
@@ -80,25 +82,28 @@ function KitchenHome() {
   }
 
   return (
-    <div className="home-grid">
-      <section className="intro">
-        <p className="eyebrow">Comedores y comercios</p>
-        <h1>Un pedido.<br />Muchos aportes.</h1>
-        <p>Publicá lo que necesita tu comedor y compartí el pedido con los comercios que puedan ayudar.</p>
-        <form className="demo-launch" onSubmit={publish}>
-          <button type="submit" value="demo" disabled={busy}>Probar la demo</button>
-          <p>Creá un pedido de 10 kg de arroz y probá dos aportes en la misma pantalla.</p>
-        </form>
-        {requests.length > 0 && <section className="previous">
-          <h2>Tus pedidos</h2>
-          <ul>{requests.map(order => <li key={order.id}><a href={`/?pedido=${order.id}`}>{order.food} <span>{kg(order.quantity_grams)}</span></a></li>)}</ul>
-        </section>}
-      </section>
-      <DemoPreview />
-      <section className="sheet home-publish">
-        <h2>Publicar un pedido</h2>
+    <>
+      <div className="home-hero">
+        <section className="intro">
+          <h1>Un comedor pide.<br />El barrio aporta.</h1>
+          <p>Probá cómo dos comercios completan un pedido de 10 kilos de arroz.</p>
+          <form className="demo-launch" onSubmit={publish}>
+            <button className="primary-action" type="submit" value="demo" disabled={!hydrated || busy}>
+              {busy ? 'Abriendo el pedido…' : 'Probar la demo'}<span className="action-arrow" aria-hidden="true" />
+            </button>
+            <p>Datos de prueba · En un solo dispositivo</p>
+          </form>
+          {message && <p role="alert" className="error">{message}</p>}
+        </section>
+        <figure className="hero-picture">
+          <img src="/arroz.webp" width={960} height={1200} fetchPriority="high" alt="Dos bolsas de arroz llenan un mismo cuenco" />
+        </figure>
+      </div>
+      <div className="home-tools">
+        <details className="home-publish">
+          <summary>Publicar un pedido real</summary>
         <form onSubmit={publish} autoComplete="off">
-          <fieldset disabled={busy}>
+          <fieldset disabled={!hydrated || busy}>
             <label>Nombre del comedor<input name="kitchen" required maxLength={100} /></label>
             <label>Alimento<input name="food" required maxLength={100} /></label>
             <div className="pair">
@@ -108,9 +113,14 @@ function KitchenHome() {
             <button type="submit">{busy ? 'Publicando…' : 'Publicar pedido'}</button>
           </fieldset>
         </form>
-        {message && <p role="alert" className="error">{message}</p>}
-      </section>
-    </div>
+          {message && <p className="error">{message}</p>}
+        </details>
+        {requests.length > 0 && <details className="previous">
+          <summary>Tus pedidos ({requests.length})</summary>
+          <ul>{requests.map(order => <li key={order.id}><a href={`/?pedido=${order.id}${order.kitchen_name === 'Comedor de prueba' ? '&demo=1' : ''}`}>{order.food} <span>{kg(order.quantity_grams)}</span></a></li>)}</ul>
+        </details>}
+      </div>
+    </>
   );
 }
 
@@ -119,6 +129,7 @@ function RequestDetail({ id, demo }: { id: string; demo: boolean }) {
   const [owner, setOwner] = useState(false);
   const [donations, setDonations] = useState<Donation[]>([]);
   const [live, setLive] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [receiving, setReceiving] = useState<string | null>(null);
@@ -144,6 +155,7 @@ function RequestDetail({ id, demo }: { id: string; demo: boolean }) {
         }
         if (active && sequence === requestSequence) {
           setDonations(all);
+          setLoaded(true);
           setError('');
         }
       } catch {
@@ -212,7 +224,10 @@ function RequestDetail({ id, demo }: { id: string; demo: boolean }) {
 
   const totals = progress(order.quantity_grams, donations);
   const shareUrl = new URL(`/?pedido=${id}`, window.location.origin).href;
-  const guidedDemo = demo && owner && order.needed_by >= localDate();
+  if (demo && owner && order.kitchen_name === 'Comedor de prueba' && order.needed_by > localDate()) {
+    return <DemoTour order={order} donations={donations} ready={loaded && live && !error}
+      receiving={receiving !== null} receive={receive} error={error} refresh={() => refresh.current()} />;
+  }
   return (
     <>
       <section className="request-banner">
@@ -263,21 +278,6 @@ function RequestDetail({ id, demo }: { id: string; demo: boolean }) {
           {donations.length > 0 && <p role="status">Ya hay {kg(donations.reduce((sum, donation) => sum + donation.quantity_grams, 0))} confirmados desde este comercio.</p>}
         </section>
       )}
-      {guidedDemo && <section className="demo-flow" aria-labelledby="demo-title">
-        <h2 id="demo-title">Probá los dos aportes</h2>
-        <p>Confirmá 6 kg y después 4 kg. El progreso del comedor se actualiza arriba. Usá los datos ficticios del ejemplo.</p>
-        {!live && <p role="status">Esperando la conexión en vivo para confirmar los aportes de prueba…</p>}
-        <div className="detail-grid">
-          <section className="sheet" aria-label="Comercio de prueba 1">
-            <h3>Comercio de prueba 1</h3>
-            <DonationForm order={order} donor="demo-donor-1" canConfirm={live} />
-          </section>
-          <section className="sheet" aria-label="Comercio de prueba 2">
-            <h3>Comercio de prueba 2</h3>
-            <DonationForm order={order} donor="demo-donor-2" canConfirm={live} />
-          </section>
-        </div>
-      </section>}
     </>
   );
 

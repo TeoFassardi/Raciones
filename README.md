@@ -16,10 +16,10 @@ Las sesiones del comedor y los comercios son independientes y se conservan en su
 ## Ensayar la demo
 
 1. Abrí la app y elegí **Probar la demo**. Se publica un pedido nuevo de 10 kg de arroz para mañana.
-2. En **Comercio de prueba 1**, revisá los **6 kg**, el horario y los datos de retiro ficticios. Confirmá el aporte y verificá que el progreso del pedido muestre **Faltan 4 kg**.
-3. En **Comercio de prueba 2**, confirmá **4 kg**. El pedido debe mostrar **Cubierto** sin recargar. Marcá uno de los aportes como recibido y verificá que la cobertura se mantenga.
+2. Elegí **Confirmar 6 kg** para el primer aporte. El pedido pasa a **Faltan 4 kg**.
+3. Elegí **Confirmar 4 kg**. El pedido queda cubierto sin recargar. Elegí **Marcar 6 kg como recibidos** para terminar el recorrido.
 
-Cada persona crea su propio pedido de prueba. Los formularios de comercio usan sesiones independientes dentro del navegador y guardan aportes reales en Supabase. Para probar entre dispositivos, usá **Copiar enlace** y abrilo desde otros celulares. Para repetir la demo, volvé al inicio y creá otro pedido de prueba.
+Cada persona crea su propio pedido de prueba. Los comercios usan sesiones independientes dentro del navegador y guardan aportes reales en Supabase. Los lugares y horarios de retiro aparecen en **Detalle de aportes**. Para probar entre dispositivos, publicá un pedido desde el formulario del inicio y compartilo con **Copiar enlace**. Para repetir la demo, volvé al inicio y creá otro pedido de prueba.
 
 Cada navegador nuevo puede abrir hasta tres sesiones anónimas para la demo. Si los votantes usan el mismo Wi‑Fi, revisá el límite de altas anónimas por IP en el proyecto de Supabase y probá el acceso desde la red del evento. [Límites de Supabase Auth](https://supabase.com/docs/guides/auth/rate-limits)
 
